@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "935205056515",
+    "project_id": "eggroll-e9c1c",
+    "storage_bucket": "eggroll-e9c1c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:935205056515:android:8c96dda2e4b59c6f4bde36",
+        "android_client_info": {
+          "package_name": "com.eggroll.eggrollgame"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDw2dcBmUFEvQjvqm_P33_4dMK1pcqhtzk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

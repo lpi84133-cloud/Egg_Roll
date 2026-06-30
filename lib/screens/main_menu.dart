@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../env/runtime_facade.dart';
 import 'level_select.dart';
 import 'web_screen.dart';
 
@@ -51,8 +52,7 @@ class MainMenu extends StatelessWidget {
                               MaterialPageRoute<void>(
                                 builder: (_) => const WebScreen(
                                   title: 'Privacy Policy',
-                                  url:
-                                      'https://eggrroll.com/privacy-policy.html',
+                                  url: RuntimeFacade.privacyUrl,
                                 ),
                               ),
                             ),
@@ -64,7 +64,7 @@ class MainMenu extends StatelessWidget {
                               MaterialPageRoute<void>(
                                 builder: (_) => const WebScreen(
                                   title: 'Support',
-                                  url: 'https://eggrroll.com/support.html',
+                                  url: RuntimeFacade.supportUrl,
                                 ),
                               ),
                             ),

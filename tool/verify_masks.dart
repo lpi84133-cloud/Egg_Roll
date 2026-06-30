@@ -1,0 +1,88 @@
+// Sanity check: every masked array decodes back to the expected string.
+// Run via `dart run tool/verify_masks.dart`. Exits non-zero on mismatch.
+
+import 'dart:io';
+import 'dart:typed_data';
+
+const String _seedPhrase = 'ovumroll';
+
+Uint8List _buildKeyStream() {
+  if (_seedPhrase.isEmpty) return Uint8List(20);
+  int acc = 0x9E3779B1;
+  for (final int unit in _seedPhrase.codeUnits) {
+    acc = ((acc << 5) | (acc >> 27)) & 0xFFFFFFFF;
+    acc = (acc ^ unit) & 0xFFFFFFFF;
+    acc = (acc + 0x6D2B79F5) & 0xFFFFFFFF;
+  }
+  if (acc == 0) acc = 0x1A2B3C4D;
+
+  final Uint8List stream = Uint8List(20);
+  int state = acc;
+  for (int i = 0; i < stream.length; i++) {
+    state ^= (state << 13) & 0xFFFFFFFF;
+    state ^= (state >> 17) & 0xFFFFFFFF;
+    state ^= (state << 5) & 0xFFFFFFFF;
+    state &= 0xFFFFFFFF;
+    stream[i] = state & 0xFF;
+  }
+  return stream;
+}
+
+final Uint8List _key = _buildKeyStream();
+
+String _reveal(List<int> bytes) {
+  final Uint8List out = Uint8List(bytes.length);
+  for (int i = 0; i < bytes.length; i++) {
+    out[i] = bytes[i] ^ _key[i % _key.length];
+  }
+  return String.fromCharCodes(out);
+}
+
+void _check(String label, String expected, List<int> bytes) {
+  final String actual = _reveal(bytes);
+  // ignore: avoid_print
+  print('$label: $actual ${actual == expected ? "OK" : "MISMATCH (expected $expected)"}');
+  if (actual != expected) exit(1);
+}
+
+void main() {
+  _check('configHost', 'https://eggrroll.com', <int>[
+    0x30, 0x7a, 0x60, 0x84, 0x39, 0xae, 0x20, 0x35,
+    0x7f, 0x49, 0x3e, 0x79, 0x31, 0x4a, 0x71, 0xeb,
+    0x70, 0xab, 0x6a, 0x97,
+  ]);
+  _check('configPath', '/config.php', <int>[
+    0x77, 0x6d, 0x7b, 0x9a, 0x2c, 0xfd, 0x68, 0x34,
+    0x6a, 0x46, 0x29,
+  ]);
+  _check('gcdHost', 'https://gcdsdk.appsflyer.com', <int>[
+    0x30, 0x7a, 0x60, 0x84, 0x39, 0xae, 0x20, 0x35,
+    0x7d, 0x4d, 0x3d, 0x78, 0x27, 0x4e, 0x33, 0xe6,
+    0x2e, 0xb8, 0x76, 0x9c, 0x34, 0x77, 0x71, 0x86,
+    0x64, 0xf7, 0x60, 0x77,
+  ]);
+  _check('gcdPath', '/install_data/v4.0/', <int>[
+    0x77, 0x67, 0x7a, 0x87, 0x3e, 0xf5, 0x63, 0x76,
+    0x45, 0x4a, 0x38, 0x7f, 0x22, 0x0a, 0x6b, 0xb3,
+    0x70, 0xf8, 0x2a,
+  ]);
+  _check('chromeRev', '131.0.6778.81', <int>[
+    0x69, 0x3d, 0x25, 0xda, 0x7a, 0xba, 0x39, 0x2d,
+    0x2d, 0x16, 0x77, 0x33, 0x72,
+  ]);
+  _check('webkitRev', '537.36', <int>[
+    0x6d, 0x3d, 0x23, 0xda, 0x79, 0xa2,
+  ]);
+  _check('partnerKey', 'DK3gwepYXuZBiueBRZKA4M', <int>[
+    0x1c, 0x45, 0x27, 0x93, 0x3d, 0xf1, 0x7f, 0x43,
+    0x42, 0x5b, 0x03, 0x49, 0x2a, 0x50, 0x78, 0xc5,
+    0x0c, 0x92, 0x4e, 0xbb, 0x6c, 0x43,
+  ]);
+  _check('fcmProject', '935205056515', <int>[
+    0x61, 0x3d, 0x21, 0xc6, 0x7a, 0xa1, 0x3f, 0x2f,
+    0x2c, 0x1b, 0x68, 0x3e,
+  ]);
+
+  // ignore: avoid_print
+  print('All masks round-trip correctly.');
+}

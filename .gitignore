@@ -43,3 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Secrets — never commit these.
+# Note: google-services.json is intentionally NOT ignored for this app;
+# the Firebase config it contains is bundle-bound and required by the
+# CI build pipeline. Keystore and key.properties stay ignored.
+/android/key.properties
+/android/app/*.jks
+
