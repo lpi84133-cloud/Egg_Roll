@@ -2,7 +2,7 @@ name: eggrollgame
 description: "Egg Roll Mirror Puzzle"
 publish_to: 'none'
 
-version: 1.0.1+2
+version: 1.0.1+5
 
 environment:
   sdk: ^3.12.2
@@ -70,5 +70,5 @@ flutter_launcher_icons:
   image_path: "assets/icon_source.png"
   adaptive_icon_background: "#1A0A02"
   adaptive_icon_foreground: "assets/icon_source.png"
-  adaptive_icon_foreground_inset: 0
+  adaptive_icon_foreground_inset: 15
   min_sdk_android: 21

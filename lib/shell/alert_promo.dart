@@ -86,48 +86,53 @@ class _AlertPromoState extends State<AlertPromo>
         ? 'assets/Horizontal_Notifications_Screen.webp'
         : 'assets/Vertical_Notifications_Screen.webp';
 
-    // Landscape: keep the buttons narrow and compact so they sit in the
-    // bottom band of the artwork instead of covering the bell illustration.
-    final double pillLeft =
-        landscape ? size.width * 0.36 : size.width * 0.08;
-    final double pillRight =
-        landscape ? size.width * 0.36 : size.width * 0.08;
+    // Landscape: keep buttons narrow/compact so they sit in the bottom band
+    // without covering the bell illustration. Align.bottomCenter guarantees
+    // the column stays perfectly centred regardless of camera-notch insets
+    // that would shift a Positioned widget off-axis.
+    final double pillWidth =
+        landscape ? size.height * 0.56 : size.width * 0.82;
     final double pillBottom =
         landscape ? size.height * 0.05 : size.height * 0.06;
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Image.asset(
-              bg,
-              fit: BoxFit.cover,
-              width: size.width,
-              height: size.height,
-            ),
-            Positioned(
-              left: pillLeft,
-              right: pillRight,
-              bottom: pillBottom,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  _AcceptPill(
-                    pulse: _pulse,
-                    onTap: _onAccept,
-                    compact: landscape,
-                  ),
-                  SizedBox(height: landscape ? 8 : 14),
-                  _SkipPill(onTap: _onSkip, compact: landscape),
-                ],
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Image.asset(
+            bg,
+            fit: BoxFit.cover,
+            width: size.width,
+            height: size.height,
+          ),
+          // Same trick as offline_view: Positioned without top/height so
+          // the Column sizes to its children, not to the Stack bounds.
+          // left:0 + right:0 lets Center pin the column to the true
+          // horizontal midpoint regardless of notch-induced insets.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: pillBottom,
+            child: Center(
+              child: SizedBox(
+                width: pillWidth,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    _AcceptPill(
+                      pulse: _pulse,
+                      onTap: _onAccept,
+                      compact: landscape,
+                    ),
+                    SizedBox(height: landscape ? 8 : 14),
+                    _SkipPill(onTap: _onSkip, compact: landscape),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

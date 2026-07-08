@@ -63,34 +63,49 @@ class _OfflineViewState extends State<OfflineView>
         ? 'assets/Horizontal_Nowifi_Screen.webp'
         : 'assets/Vertical_Nowifi_Screen.webp';
 
+    // Button width matches the sign illustration — not the full screen.
+    // In landscape, the short screen dimension (height) is the reference.
+    final double btnWidth =
+        landscape ? size.height * 0.52 : size.width * 0.68;
+    final double btnBottom =
+        landscape ? size.height * 0.07 : size.height * 0.07;
+
     return Scaffold(
       backgroundColor: const Color(0xFF0B1320),
-      body: SizedBox.expand(
-        child: Stack(
-          fit: StackFit.expand,
-          children: <Widget>[
-            Image.asset(
-              bg,
-              fit: BoxFit.cover,
-              width: size.width,
-              height: size.height,
-            ),
-            Positioned(
-              left: landscape ? size.width * 0.30 : size.width * 0.10,
-              right: landscape ? size.width * 0.30 : size.width * 0.10,
-              bottom: landscape
-                  ? size.height * 0.08
-                  : size.height * 0.08,
-              child: ScaleTransition(
-                scale: _scale,
-                child: _RetryButton(
-                  busy: _retrying,
-                  onPressed: _retry,
+      body: Stack(
+        fit: StackFit.expand,
+        children: <Widget>[
+          Image.asset(
+            bg,
+            fit: BoxFit.cover,
+            width: size.width,
+            height: size.height,
+          ),
+          // Positioned WITHOUT top/height: the widget sizes itself to its
+          // child's intrinsic height (no full-screen expansion).
+          // left:0 + right:0 spans full width so Center can place the
+          // fixed-width button in the exact horizontal middle regardless
+          // of any camera-notch inset the Scaffold body might have.
+          Positioned(
+            // Slight rightward nudge (landscape only) so the button sits
+            // visually under the sign centre in the background art.
+            left: landscape ? 5.0 : 0,
+            right: landscape ? -5.0 : 0,
+            bottom: btnBottom,
+            child: Center(
+              child: SizedBox(
+                width: btnWidth,
+                child: ScaleTransition(
+                  scale: _scale,
+                  child: _RetryButton(
+                    busy: _retrying,
+                    onPressed: _retry,
+                  ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

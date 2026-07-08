@@ -211,11 +211,14 @@ class _PortalStageState extends State<PortalStage>
   void _routeOffline() {
     if (_routedOffline || !mounted) return;
     _routedOffline = true;
+    // Capture the last page the user was on so that RETRY returns them to
+    // that exact URL rather than restarting from the initial entry point.
+    final String resumeUrl = _lastMainFrame ?? widget.url;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => OfflineView(
           retryBuilder: (_) => PortalStage(
-            url: widget.url,
+            url: resumeUrl,
             vault: widget.vault,
             alerts: widget.alerts,
             netSensor: widget.netSensor,

@@ -44,8 +44,8 @@ android {
         // minSdk=30 / targetSdk=35 match the TZ.
         minSdk = 30
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 5
+        versionName = "1.0.1"
     }
 
     // Keystore file is committed alongside the app for in-house builds; the
