@@ -234,28 +234,41 @@ class _PortalStageState extends State<PortalStage>
     } catch (_) {}
   }
 
-  /// Strips publisher safe-area padding so notched OEMs don't paint
-  /// black bars around the content. Re-applies on SPA history changes.
-  /// Skips while the keyboard is visible (prevents IME jitter).
+  /// Neutralises notch-induced safe-area gaps without breaking the site's
+  /// own padding/margin layout.
+  ///
+  /// Strategy (three separate rules, strictly scoped):
+  ///   1. `:root` CSS variables — zero out every env(safe-area-inset-*)
+  ///      alias so sites that read those vars don't add empty strips.
+  ///   2. `padding-top` / `margin-top` ONLY on known service wrappers
+  ///      (.app-header, .gameview-mobile-header) — removes the top chrome
+  ///      that would otherwise sit below the notch.
+  ///   3. Never touch padding-left / padding-right / horizontal margins —
+  ///      those belong to the site's layout and must stay intact.
+  ///
+  /// Re-applies on every SPA history mutation. Skips while the keyboard
+  /// is open to avoid IME jitter.
   void _stripSafeArea() {
     _web.runJavaScript(r'''
 (function(){
   if (window.__eggInsetKillRunning) return;
   window.__eggInsetKillRunning = true;
   var STYLE_ID = '__egg_inset_kill';
-  var CSS = ':root{'+
-    '--safe-area-inset-top:0px!important;'+
-    '--safe-area-inset-right:0px!important;'+
-    '--safe-area-inset-bottom:0px!important;'+
-    '--safe-area-inset-left:0px!important;'+
-    '--sat:0px!important;--sar:0px!important;'+
-    '--sab:0px!important;--sal:0px!important;'+
-  '}'+
-  'html,body,#app,#root,#__nuxt,#__layout,'+
-  '.app-wrapper,.layout-root{'+
-    'padding-top:0!important;padding-left:0!important;'+
-    'padding-right:0!important;margin-top:0!important;'+
-  '}';
+  // Rule 1: zero CSS-variable aliases for env(safe-area-inset-*).
+  // Rule 2: remove top-only spacing on known service wrapper elements.
+  // Rule 3: no horizontal padding/margin changes — site layout untouched.
+  var CSS =
+    ':root{' +
+      '--safe-area-inset-top:0px!important;' +
+      '--safe-area-inset-right:0px!important;' +
+      '--safe-area-inset-bottom:0px!important;' +
+      '--safe-area-inset-left:0px!important;' +
+      '--sat:0px!important;--sar:0px!important;' +
+      '--sab:0px!important;--sal:0px!important;' +
+    '}' +
+    '.app-header,.gameview-mobile-header{' +
+      'padding-top:0!important;margin-top:0!important;' +
+    '}';
   function kbOpen(){
     if (!window.visualViewport) return false;
     return window.visualViewport.height < window.innerHeight * 0.75;
