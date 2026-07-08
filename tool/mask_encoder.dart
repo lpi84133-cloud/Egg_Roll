@@ -65,7 +65,7 @@ void main() {
   _emit('gcdHost', 'https://gcdsdk.appsflyer.com');
   _emit('gcdPath', '/install_data/v4.0/');
 
-  _emit('chromeRev', '149.0.0.0');
+  _emit('chromeRev', '149.0.7827.163');
   _emit('webkitRev', '537.36');
 
   // Real credentials — never commit a copy of this file with these
